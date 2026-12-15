@@ -1,0 +1,31 @@
+x-transmission: &transmission
+  build:
+    context: .
+    # image overrides from defaults which is latest transmission and latest alpine 
+    args: 
+      TRANSMISSION_VERSION: "4.1.4"
+      #- ALPINE_VERSION: "3.23"
+  user: 1000:1000
+  network_mode: host
+  restart: unless-stopped
+
+# "types" of transmissions to run, maybe with different volumes, or some instances
+# will just be seeding, etc. doesn't work with env since merging in yaml lmao
+x-foo: &foo
+  <<: *transmission
+  volumes: [./tdir:/config, data:/data:ro]
+x-bar: &bar
+  <<: *transmission
+  volumes: [./tdir:/config, data:/data]
+
+services:
+  transmission-foo-01: {<<: *foo, environment: {TRANSMISSION_INSTANCE: transmission-foo-01, TRANSMISSION_SETTINGS: '{"rpc-port": 9201}'}}
+  transmission-foo-02: {<<: *foo, environment: {TRANSMISSION_INSTANCE: transmission-foo-02, TRANSMISSION_SETTINGS: '{"rpc-port": 9202}'}}
+  transmission-foo-03: {<<: *foo, environment: {TRANSMISSION_INSTANCE: transmission-foo-03, TRANSMISSION_SETTINGS: '{"rpc-port": 9203}'}}
+  transmission-bar-01: {<<: *bar, environment: {TRANSMISSION_INSTANCE: transmission-bar-01, TRANSMISSION_SETTINGS: '{"rpc-port": 9204}'}}
+  transmission-bar-02: {<<: *bar, environment: {TRANSMISSION_INSTANCE: transmission-bar-02, TRANSMISSION_SETTINGS: '{"rpc-port": 9205}'}}
+
+volumes:
+  data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: ./data}  # compose resolves ./data only for driver local with o: bind

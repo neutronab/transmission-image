@@ -1,0 +1,3 @@
+# the build only needs entrypoint.sh; keeps tdir and data out of the build context
+*
+!entrypoint.sh
